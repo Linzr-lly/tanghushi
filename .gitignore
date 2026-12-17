@@ -1,0 +1,31 @@
+# 依赖与构建产物
+node_modules/
+dist/
+target/
+*.jar
+*.tsbuildinfo
+
+# 本地 / 私有配置（.env.example 保留作模板）
+.env
+.env.local
+.env.*.local
+
+# 第三方模板与临时压缩包
+RuoYi-Vue-master/
+*.zip
+
+# 文档编辑备份与临时文件
+*.bak.docx
+~$*
+~$*.*
+_thumbs.db
+.DS_Store
+
+# 本地验证脚本（含本机绝对路径）
+verify.mjs
+
+# 日志与 IDE
+*.log
+.idea/
+.vscode/
+*.iml
