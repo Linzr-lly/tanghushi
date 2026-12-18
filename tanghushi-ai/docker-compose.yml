@@ -1,0 +1,25 @@
+# 本地验证 prod profile 的 MySQL 依赖；应用本身用 java -jar 启动
+# docker compose up -d mysql
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: tanghushi-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: tanghushi_ai
+      MYSQL_USER: tanghushi
+      MYSQL_PASSWORD: tanghushi123
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql-data:

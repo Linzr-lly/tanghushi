@@ -1,6 +1,6 @@
-import { ChefHat, Clock, RefreshCw } from 'lucide-react'
+import { ChefHat, Clock, Leaf, RefreshCw } from 'lucide-react'
 import type { MealType, Recipe } from '../types'
-import { meals } from '../content'
+import { content, meals } from '../content'
 
 interface Props {
   recipe: Recipe
@@ -38,6 +38,15 @@ export default function MealCard({ recipe, meal, onSwap, onCook }: Props) {
           <span>分钟</span>
           <span className="text-ink/25">·</span>
           <span className="truncate">{recipe.tags[0]}</span>
+        </div>
+        <div className="mt-1.5 flex items-center gap-2 text-[10.5px]">
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-herb/10 px-1.5 py-0.5 font-medium text-herb">
+            <Leaf size={9} />
+            {content.nutrition.gi[recipe.nutrition.gi]}
+          </span>
+          <span className="text-ink/45">
+            碳水 <span className="font-mono text-ink/60">{recipe.nutrition.carbs}</span>g
+          </span>
         </div>
 
         <div className="mt-auto flex gap-1.5 pt-3">

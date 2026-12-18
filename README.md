@@ -47,6 +47,8 @@
 5. **引用强校验**：答案中每条引用必须回查命中片段，防止幻觉
 6. **SSE 流式输出** + 会话历史 + 反馈闭环 + 定时知识维护任务
 
+工程化基础：**JWT 认证与越权治理**（用户身份由服务端令牌决定，跨用户访问会话返回 403）、dev/prod/test 配置分层、Flyway 版本化迁移、Actuator 健康检查。
+
 **无 API Key 也能启动**：自动降级为抽取式回答与本地内存检索，方便本地演示；设置 `DASHSCOPE_API_KEY` 后启用真实 LLM 与重排序能力。
 
 ## 技术栈
@@ -54,9 +56,10 @@
 | 层 | 技术 |
 |---|---|
 | 前端 | Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + lucide-react |
-| 后端 | JDK 17 + Spring Boot 4.1.3 + Spring AI Alibaba 2.0.3.0 + Jackson 3 |
-| 数据存储 | H2（默认）/ MySQL，Redis、Elasticsearch、RabbitMQ 可插拔 |
+| 后端 | JDK 17 + Spring Boot 4.1.3 + Spring AI Alibaba 2.0.3.0 + Spring Security + Jackson 3 |
+| 数据存储 | H2（dev/test）/ MySQL（prod，Flyway 迁移），Redis、Elasticsearch、RabbitMQ 可插拔 |
 | 检索增强 | Query Rewrite + 混合检索 + RRF + Rerank + 置信度兜底 |
+| 工程化 | JWT 无状态认证、profile 分层、Flyway、Actuator、Docker Compose（MySQL） |
 
 ## 快速开始
 
@@ -72,10 +75,21 @@ mvn clean package -DskipTests
 java -jar target/tanghushi-ai-1.0.0.jar
 ```
 
-默认监听 `http://localhost:8081`。无 Key 可直接跑；启用真实模型：
+默认监听 `http://localhost:8081`，使用 `dev` profile（H2 内存库，零外部依赖）。无 Key 可直接跑；启用真实模型：
 
 ```bash
 export DASHSCOPE_API_KEY=你的Key   # Windows PowerShell: $env:DASHSCOPE_API_KEY="你的Key"
+```
+
+**登录**：后端提供 `POST /api/v1/auth/login`，dev 演示账号 `demo / demo1234`。前端进入「AI 问诊」会先显示登录卡片，登录后自动携带 JWT，无需手工配置用户 ID。
+
+**prod profile**（MySQL + Flyway）：
+
+```bash
+cd tanghushi-ai && docker compose up -d mysql
+export SPRING_PROFILES_ACTIVE=prod MYSQL_PASSWORD=tanghushi123
+export JWT_SECRET=replace-with-a-random-32-bytes-secret DEMO_PASSWORD=your-demo-password
+java -jar target/tanghushi-ai-1.0.0.jar
 ```
 
 ### 启动前端
@@ -91,15 +105,16 @@ npm run dev
 
 ```
 VITE_QA_API_BASE=http://localhost:8081
-VITE_QA_USER_ID=1001
 ```
+
+用户身份由后端签发的 JWT 决定，前端不再配置用户 ID。
 
 > Vite 环境变量在**构建时内联**，修改 `.env` 后需重启 dev server 或重新 `npm run build`。
 
 ### 验证
 
 ```bash
-cd tanghushi-ai && mvn test          # 59 个测试
+cd tanghushi-ai && mvn test          # 66 个测试（含 9 个鉴权集成测试）
 cd tangnurse && npm run build        # TypeScript 类型检查 + 生产构建
 ```
 

@@ -1,18 +1,13 @@
 server:
-  port: 8081
+  port: ${SERVER_PORT:8081}
 
 spring:
   application:
     name: tanghushi-ai
-  datasource:
-    url: jdbc:h2:mem:tanghushi;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:schema.sql
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   ai:
     dashscope:
       api-key: ${DASHSCOPE_API_KEY:}
@@ -20,7 +15,24 @@ spring:
         model: qwen-plus
         temperature: 0.2
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    redis:
+      enabled: false      # 阶段 A 未接真实 Redis，避免连不上拖垮整体健康状态
+    rabbit:
+      enabled: false      # 阶段 A 未接真实 RabbitMQ
+
 tangnurse:
+  security:
+    jwt:
+      ttl-minutes: ${JWT_TTL_MINUTES:120}
   ai:
     qa:
       rewrite:

@@ -24,6 +24,10 @@ export default function PlanView({ plan, activeDay, onSelectDay, onSwap, onCook 
             每周餐桌计划
           </h1>
           <p className="mt-1 text-[13px] text-ink/55">七天三餐排好，一键变成采购清单</p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-herb/[0.07] px-3 py-1 text-[11px] text-herb">
+            <span className="h-1.5 w-1.5 rounded-full bg-herb" />
+            全部菜品按低 GI、控添加糖、高纤维原则搭配 · 点开菜品看控糖要点
+          </p>
         </div>
 
         <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">

@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Package, ShoppingBasket, Send, type LucideIcon } from 'lucide-react'
+import { BookOpen, CalendarDays, MessageCircle, Package, ShoppingBasket, Send, type LucideIcon } from 'lucide-react'
 import type { ViewKey } from '../types'
 import { content } from '../content'
 
@@ -14,6 +14,7 @@ const navItems: { key: ViewKey; label: string; icon: LucideIcon }[] = [
   { key: 'recipes', label: content.nav.recipes, icon: BookOpen },
   { key: 'groceries', label: content.nav.groceries, icon: ShoppingBasket },
   { key: 'pantry', label: content.nav.pantry, icon: Package },
+  { key: 'ask', label: content.nav.ask, icon: MessageCircle },
 ]
 
 export default function Sidebar({ view, onView, plannedCount, onSendWeek }: Props) {

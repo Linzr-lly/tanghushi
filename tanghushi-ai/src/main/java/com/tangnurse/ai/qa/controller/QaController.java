@@ -4,6 +4,7 @@ import com.tangnurse.ai.qa.dto.AskRequest;
 import com.tangnurse.ai.qa.dto.AskResponse;
 import com.tangnurse.ai.qa.dto.FeedbackRequest;
 import com.tangnurse.ai.qa.dto.HistoryResponse;
+import com.tangnurse.ai.qa.security.CurrentUser;
 import com.tangnurse.ai.qa.service.QaService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -12,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,9 +30,11 @@ public class QaController {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final QaService qaService;
+    private final CurrentUser currentUser;
 
-    public QaController(QaService qaService) {
+    public QaController(QaService qaService, CurrentUser currentUser) {
         this.qaService = qaService;
+        this.currentUser = currentUser;
     }
 
     /**
@@ -40,10 +42,9 @@ public class QaController {
      * 直接写 response 输出流，避免 StreamingResponseBody 与 ResponseEntity<?> 声明类型的处理器不匹配问题。
      */
     @PostMapping("/ask")
-    public void ask(@RequestHeader("X-User-Id") long userId,
-                    @Valid @RequestBody AskRequest request,
+    public void ask(@Valid @RequestBody AskRequest request,
                     HttpServletResponse response) throws IOException {
-        AskResponse askResponse = qaService.ask(userId, request);
+        AskResponse askResponse = qaService.ask(currentUser.userId(), request);
         if (request.streamEnabled()) {
             writeSse(askResponse, response);
         } else {
@@ -52,17 +53,15 @@ public class QaController {
     }
 
     @GetMapping("/message/{sessionId}")
-    public HistoryResponse history(@RequestHeader("X-User-Id") long userId,
-                                   @PathVariable("sessionId") long sessionId,
+    public HistoryResponse history(@PathVariable("sessionId") long sessionId,
                                    @RequestParam(name = "page", defaultValue = "1") int page,
                                    @RequestParam(name = "size", defaultValue = "20") int size) {
-        return qaService.history(userId, sessionId, page, size);
+        return qaService.history(currentUser.userId(), sessionId, page, size);
     }
 
     @PostMapping("/feedback")
-    public Map<String, Object> feedback(@RequestHeader("X-User-Id") long userId,
-                                        @Valid @RequestBody FeedbackRequest request) {
-        qaService.feedback(userId, request);
+    public Map<String, Object> feedback(@Valid @RequestBody FeedbackRequest request) {
+        qaService.feedback(currentUser.userId(), request);
         return Map.of("ok", true);
     }
 

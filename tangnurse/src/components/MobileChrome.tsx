@@ -1,6 +1,7 @@
 import {
   BookOpen,
   CalendarDays,
+  MessageCircle,
   Package,
   RefreshCw,
   ShoppingBasket,
@@ -14,6 +15,7 @@ const tabs: { key: ViewKey; label: string; icon: LucideIcon }[] = [
   { key: 'recipes', label: content.nav.recipes, icon: BookOpen },
   { key: 'groceries', label: content.nav.groceries, icon: ShoppingBasket },
   { key: 'pantry', label: content.nav.pantry, icon: Package },
+  { key: 'ask', label: content.nav.ask, icon: MessageCircle },
 ]
 
 export function MobileHeader({ onSendWeek }: { onSendWeek: () => void }) {
@@ -44,7 +46,7 @@ export function MobileHeader({ onSendWeek }: { onSendWeek: () => void }) {
 export function MobileTabBar({ view, onView }: { view: ViewKey; onView: (v: ViewKey) => void }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 h-16 border-t border-oat bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
-      <ul className="grid h-16 grid-cols-4">
+      <ul className="grid h-16 grid-cols-5">
         {tabs.map(({ key, label, icon: Icon }) => {
           const active = view === key
           return (

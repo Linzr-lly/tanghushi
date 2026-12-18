@@ -1,5 +1,6 @@
--- 糖护士 AI 慢病智能问答：MySQL 8.x 建表脚本（对齐《表述文档》4.3.2 与 4.3.2 补丁）
--- 库：CREATE DATABASE tanghushi_ai DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_general_ci;
+-- 糖护士 AI 慢病智能问答：初始表结构（MySQL 8.x）
+-- 对齐《表述文档》4.3.2；由 Flyway 在 prod profile 自动执行
+-- 需先建库：CREATE DATABASE tanghushi_ai DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS tb_consult_session (
     id BIGINT NOT NULL COMMENT '主键，雪花 ID',

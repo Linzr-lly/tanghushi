@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Check, Clock, Flame, Minus, Plus } from 'lucide-react'
+import { Check, Clock, Flame, Leaf, Minus, Plus, Sparkles } from 'lucide-react'
 import type { Recipe } from '../types'
-import { aisles } from '../content'
+import { aisles, content } from '../content'
 import { formatAmount } from '../utils'
 import Sheet from './Sheet'
+
+const giTone: Record<Recipe['nutrition']['gi'], string> = {
+  low: 'bg-herb/12 text-herb',
+  medium: 'bg-amber-500/15 text-amber-700',
+  high: 'bg-tomato/15 text-tomato',
+}
 
 interface Props {
   recipe: Recipe | null
@@ -85,6 +91,56 @@ export default function RecipeSheet({ recipe, onClose }: Props) {
             <Plus size={14} />
           </button>
         </div>
+      </div>
+
+      {/* 控糖营养卡片 */}
+      <div className="mt-4 rounded-card border border-herb/20 bg-herb/[0.04] p-4">
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-herb">
+            <Leaf size={14} /> {content.nutrition.title}
+          </p>
+          <span
+            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${giTone[recipe.nutrition.gi]}`}
+          >
+            {content.nutrition.gi[recipe.nutrition.gi]} · {content.nutrition.giHint[recipe.nutrition.gi]}
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {([
+            ['calories', content.nutrition.calories, recipe.nutrition.calories, content.nutrition.kcal],
+            ['carbs', content.nutrition.carbs, recipe.nutrition.carbs, content.nutrition.gram],
+            ['fiber', content.nutrition.fiber, recipe.nutrition.fiber, content.nutrition.gram],
+            ['protein', content.nutrition.protein, recipe.nutrition.protein, content.nutrition.gram],
+          ] as const).map(([key, label, value, unit]) => (
+            <div key={key} className="rounded-slot bg-white px-2 py-2 text-center">
+              <p className="font-mono text-[17px] font-semibold leading-none text-ink">{value}</p>
+              <p className="mt-1 text-[10px] text-ink/45">{label}</p>
+              <p className="text-[9px] text-ink/30">{unit}/份</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-3 space-y-2">
+          <div className="flex gap-2 rounded-slot bg-white px-3 py-2.5">
+            <Sparkles size={13} className="mt-0.5 shrink-0 text-herb" />
+            <div>
+              <p className="text-[11px] font-semibold text-herb">{content.nutrition.tipTitle}</p>
+              <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink/70">{recipe.diabetesTip}</p>
+            </div>
+          </div>
+          {recipe.swapNote && (
+            <div className="flex gap-2 rounded-slot bg-linen px-3 py-2.5">
+              <Leaf size={13} className="mt-0.5 shrink-0 text-ink/40" />
+              <div>
+                <p className="text-[11px] font-semibold text-ink/60">{content.nutrition.swapTitle}</p>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-ink/55">{recipe.swapNote}</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-2.5 text-center text-[9.5px] text-ink/30">{content.nutrition.disclaimer}</p>
       </div>
 
       <div className="mt-4 flex gap-1 rounded-full bg-linen p-1">

@@ -6,6 +6,7 @@ import PlanView from './components/PlanView'
 import RecipesView from './components/RecipesView'
 import GroceriesView from './components/GroceriesView'
 import PantryView from './components/PantryView'
+import AskView from './components/AskView'
 import Sidebar from './components/Sidebar'
 import AisleRail from './components/AisleRail'
 import SwapSheet from './components/SwapSheet'
@@ -16,14 +17,15 @@ export default function App() {
   const [view, setView] = useState<ViewKey>('plan')
   const [plan, setPlan] = useLocalStorage<PlanSlot[]>('tangnurse.plan', initialPlan)
   const [groceries, setGroceries] = useLocalStorage<GroceryItem[]>(
-    'tangnurse.groceries.v2',
+    'tangnurse.groceries.v3',
     seedGroceries()
   )
-  const [pantry, setPantry] = useLocalStorage('tangnurse.pantry', initialPantry)
+  const [pantry, setPantry] = useLocalStorage('tangnurse.pantry.v2', initialPantry)
   const [activeDay, setActiveDay] = useState<DayKey | 'all'>('all')
   const [swapTarget, setSwapTarget] = useState<{ day: DayKey; meal: MealType } | null>(null)
   const [openRecipeId, setOpenRecipeId] = useState<string | null>(null)
   const [flash, setFlash] = useState('')
+  const [sessionId, setSessionId] = useState<number | null>(null)
   const flashTimer = useRef<number | null>(null)
 
   const plannedCount = useMemo(() => plan.filter((s) => s.recipeId).length, [plan])
@@ -127,6 +129,7 @@ export default function App() {
                 />
               )}
               {view === 'pantry' && <PantryView items={pantry} onToggle={togglePantry} />}
+              {view === 'ask' && <AskView sessionId={sessionId} onSession={setSessionId} />}
 
               <footer className="mt-10 border-t border-oat pt-4 text-center text-[10.5px] text-ink/30 md:hidden">
                 <a
@@ -139,7 +142,9 @@ export default function App() {
               </footer>
             </main>
 
-            <AisleRail items={groceries} onToggle={toggleGrocery} onSendWeek={sendWeek} />
+            {view !== 'ask' && (
+              <AisleRail items={groceries} onToggle={toggleGrocery} onSendWeek={sendWeek} />
+            )}
           </div>
         </div>
       </div>
