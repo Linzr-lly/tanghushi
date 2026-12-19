@@ -157,6 +157,8 @@ curl -X POST http://localhost:9200/slow_disease_kb/_search -H "Content-Type: app
 
 ### Linux 虚拟机实机验证（有 Docker）
 
+> 📖 **需要照着一步步操作**：见 [docs/ES向量检索实机验证指南.md](../docs/ES向量检索实机验证指南.md)，含完整命令、每步预期输出、7 项检查含义与排错速查表。以下为速查摘要。
+
 Windows 本机无 Docker 时，把 ES 放到 Linux VM，应用仍可跑在 Windows 主机上：
 
 ```bash

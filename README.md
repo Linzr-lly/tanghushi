@@ -94,7 +94,7 @@ export DASHSCOPE_API_KEY=你的Key   # 启用 text-embedding-v4 真实语义向�
 java -jar target/tanghushi-ai-1.0.0.jar
 ```
 
-启动时自动建索引并把 15 条知识片段向量化灌入 ES；无 Key 时降级为离线哈希向量（仅打通 kNN 链路）。链路、配置项与降级策略详见 `tanghushi-ai/README.md`。
+启动时自动建索引并把 15 条知识片段向量化灌入 ES；无 Key 时降级为离线哈希向量（仅打通 kNN 链路）。链路、配置项与降级策略详见 `tanghushi-ai/README.md`；Linux VM + Docker 的逐步实机验证见 [docs/ES向量检索实机验证指南.md](docs/ES向量检索实机验证指南.md) 与 `tanghushi-ai/scripts/verify-es.sh`。
 
 **prod profile**（MySQL + Flyway）：
 
