@@ -1,6 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
-import type { Aisle, DayKey, GroceryItem, MealType, PlanSlot, ViewKey } from './types'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Aisle, DayKey, GroceryItem, MealType, PantryItem, PlanSlot, ViewKey } from './types'
 import { useLocalStorage } from './hooks/useLocalStorage'
+import { hasToken } from './api/qa'
+import { loadMealState, saveGroceries, savePantry, savePlan } from './api/meal'
 import { aggregateWeek, initialPantry, initialPlan, recipes, seedGroceries } from './data/mealSeed'
 import PlanView from './components/PlanView'
 import RecipesView from './components/RecipesView'
@@ -20,13 +22,28 @@ export default function App() {
     'tangnurse.groceries.v3',
     seedGroceries()
   )
-  const [pantry, setPantry] = useLocalStorage('tangnurse.pantry.v2', initialPantry)
+  const [pantry, setPantry] = useLocalStorage<PantryItem[]>('tangnurse.pantry.v2', initialPantry)
   const [activeDay, setActiveDay] = useState<DayKey | 'all'>('all')
   const [swapTarget, setSwapTarget] = useState<{ day: DayKey; meal: MealType } | null>(null)
   const [openRecipeId, setOpenRecipeId] = useState<string | null>(null)
   const [flash, setFlash] = useState('')
   const [sessionId, setSessionId] = useState<number | null>(null)
   const flashTimer = useRef<number | null>(null)
+
+  // 登录态下从 meal-service 拉取用户维度数据覆盖本地；失败/未登录保留 localStorage（离线可用）
+  useEffect(() => {
+    if (!hasToken()) return
+    let cancelled = false
+    loadMealState().then((remote) => {
+      if (cancelled || !remote) return
+      setPlan(remote.plan)
+      setGroceries(remote.groceries)
+      setPantry(remote.pantry)
+    })
+    return () => { cancelled = true }
+    // 仅挂载时拉一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const plannedCount = useMemo(() => plan.filter((s) => s.recipeId).length, [plan])
   const openRecipe = recipes.find((r) => r.id === openRecipeId) ?? null
@@ -51,7 +68,9 @@ export default function App() {
       aisle: i.aisle,
       checked: false,
     }))
-    setGroceries([...next, ...custom])
+    const merged = [...next, ...custom]
+    setGroceries(merged)
+    saveGroceries(merged)
     setView('groceries')
     showFlash(`已生成 ${next.length} 项采购清单`)
   }
@@ -59,29 +78,32 @@ export default function App() {
   const pickSwap = (recipeId: string) => {
     if (!swapTarget) return
     const target = swapTarget
-    setPlan((prev) => {
-      const exists = prev.some((s) => s.day === target.day && s.meal === target.meal)
-      if (!exists) return [...prev, { ...target, recipeId }]
-      return prev.map((s) =>
-        s.day === target.day && s.meal === target.meal ? { ...s, recipeId } : s
-      )
-    })
+    const exists = plan.some((s) => s.day === target.day && s.meal === target.meal)
+    const next = exists
+      ? plan.map((s) => (s.day === target.day && s.meal === target.meal ? { ...s, recipeId } : s))
+      : [...plan, { ...target, recipeId }]
+    setPlan(next)
+    savePlan(next)
     setSwapTarget(null)
     showFlash('已换一道菜')
   }
 
   const toggleGrocery = (id: string) => {
-    setGroceries((prev) => prev.map((g) => (g.id === id ? { ...g, checked: !g.checked } : g)))
+    const next = groceries.map((g) => (g.id === id ? { ...g, checked: !g.checked } : g))
+    setGroceries(next)
+    saveGroceries(next)
   }
 
   const clearChecked = () => {
-    setGroceries((prev) => prev.filter((g) => !g.checked))
+    const next = groceries.filter((g) => !g.checked)
+    setGroceries(next)
+    saveGroceries(next)
     showFlash('已清除已购项')
   }
 
   const addCustom = (name: string, aisle: Aisle) => {
-    setGroceries((prev) => [
-      ...prev,
+    const next = [
+      ...groceries,
       {
         id: `custom-${Date.now()}`,
         name,
@@ -91,13 +113,15 @@ export default function App() {
         checked: false,
         custom: true,
       },
-    ])
+    ]
+    setGroceries(next)
+    saveGroceries(next)
   }
 
   const togglePantry = (id: string) => {
-    setPantry((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, stock: p.stock === 'in' ? 'low' : 'in' } : p))
-    )
+    const next = pantry.map((p) => (p.id === id ? { ...p, stock: p.stock === 'in' ? ('low' as const) : ('in' as const) } : p))
+    setPantry(next)
+    savePantry(next)
   }
 
   return (

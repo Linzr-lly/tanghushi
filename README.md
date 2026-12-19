@@ -36,6 +36,7 @@
 - **厨房库存**：常备食材维护，减少重复购买
 - **AI 问诊**：SSE 流式回答，展示引用来源、置信度、风险提示，支持点赞点踩反馈
 - 数据存于浏览器 `localStorage`，刷新不丢；`.env` 可配置后端服务地址（用户身份由 JWT 决定）
+- 前端已内置餐食服务客户端 `src/api/meal.ts`：登录态下优先从后端同步餐食数据，后端不可达或未登录时自动回落 `localStorage`（离线可用）。本仓库单体基线无 meal 接口，默认走离线；微服务版在兄弟仓库 [tanghushi-micro](https://github.com/Linzr-lly/tanghushi-micro)，配 `VITE_QA_API_BASE=http://localhost:8080` 即可启用后端同步。
 
 六道菜品均按糖尿病配餐原则改造：
 
