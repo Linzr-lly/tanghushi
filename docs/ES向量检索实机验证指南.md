@@ -3,6 +3,7 @@
 > 适用阶段：阶段 B「Elasticsearch 混合向量检索」接入后的**实机验证**。
 > 目标：在 Windows 本机没有 Docker 的情况下，把 ES 8 跑在 Linux 虚拟机里，验证 **建索引 → 向量化灌库 → BM25 检索 → kNN 向量检索 → 应用侧混合召回全链路**。
 > 配套脚本：`tanghushi-ai/scripts/verify-es.sh`（依赖 `curl` + `python3`，不需要 jq）。
+> **只想复制命令跑**：见 [ES验证_终端速跑命令.md](ES验证_终端速跑命令.md)（纯命令版，按 VM / Windows 分区）。
 
 ---
 
@@ -56,8 +57,11 @@ docker run -d --name tanghushi-es -p 9200:9200 \
   -e discovery.type=single-node \
   -e xpack.security.enabled=false \
   -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" \
+  -v tanghushi-es-data:/usr/share/elasticsearch/data \
   docker.elastic.co/elasticsearch/elasticsearch:8.15.0
 ```
+
+容器已存在想重复执行时，用 `docker start tanghushi-es`（不要重复 `docker run`，会报名称冲突）。加了数据卷后，删容器不会丢索引数据。
 
 **方式 B：用仓库的 compose（把仓库拷到 VM 或 `git clone` 后）**
 
@@ -271,7 +275,9 @@ docker start tanghushi-es         # 再起，索引还在
 再起应用时会打印 `已有 15 条片段，跳过灌库`，不用重灌。想彻底重来：
 
 ```bash
-docker rm -f tanghushi-es && docker volume rm tanghushi-ai_es-data   # 卷名以 docker volume ls 为准
+docker volume ls                       # 方式 A 是 tanghushi-es-data；compose 是 tanghushi-ai_es-data
+docker rm -f tanghushi-es
+docker volume rm tanghushi-es-data
 ```
 
 ---
