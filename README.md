@@ -17,7 +17,8 @@
 ```
 .
 ├── tangnurse/        # 前端：七天餐食计划、控糖菜谱、采购清单、AI 问诊
-├── tanghushi-ai/     # 后端：AI 慢病智能问答服务（Spring Boot 4 + Spring AI Alibaba）
+├── tanghushi-ai/     # 后端单体基线：AI 慢病智能问答服务（Spring Boot 4 + Spring AI Alibaba）
+├── tanghushi-micro/  # C-1 微服务聚合工程：common / qa / knowledge（原单体不动）
 ├── docs/             # 需求表述、数据库设计、排期、答辩与竞品对照文档
 │   └── figs/         # 文档配图（图 14～图 28）
 ```
@@ -75,6 +76,8 @@
 ## 架构演进
 
 当前交付形态是**单体分层 + 可插拔基础设施**：业务能力集中在一个 Spring Boot 应用内，但检索、缓存、上下文、反馈均已抽象为接口并按 profile 切换实现，天然具备按业务域拆分的条件。是否引入注册中心与网关、如何划分服务边界与数据归属、分阶段落地顺序与代价，见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)；7 天小型微服务的工期口径见 [7天微服务0-1开发排期表](docs/7天微服务0-1开发排期表.md)。
+
+**C-1 已落地**：`tanghushi-micro/` 是新增的多模块聚合工程（`common` + `qa` + `knowledge`），原单体 `tanghushi-ai/` 保持原样可运行作为基线；qa 通过 `RestClient` 调用 knowledge 的 `POST /internal/v1/retrieve`，远程不可达时自动降级为本地内存检索。启动与验证见 [tanghushi-micro/README.md](tanghushi-micro/README.md)。
 
 ## 快速开始
 
@@ -160,6 +163,7 @@ cd tangnurse && npm run build        # TypeScript 类型检查 + 生产构建
 | `docs/4.2.8_控餐方案.md` | 控餐方案章节源稿 |
 | `docs/ES向量检索实机验证指南.md` | Linux VM + Docker 下 ES 灌库与检索的逐步验证 |
 | `docs/ES验证_终端速跑命令.md` | 上者的纯命令速跑版 |
+| `tanghushi-micro/README.md` | C-1 微服务拆分工程的结构、启动与验证 |
 
 ## 免责声明
 
