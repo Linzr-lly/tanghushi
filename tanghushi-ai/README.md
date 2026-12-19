@@ -1,6 +1,6 @@
 # 糖护士 AI 慢病智能问答服务（tanghushi-ai）
 
-《表述文档》4.3「功能三：AI 慢病智能问答」的可运行实现。
+《表述文档》4.3「功能三：AI 慢病智能问答」的可运行实现，也是个人独立开发的全栈项目「糖护士」的后端组成部分（项目整体定位见 [仓库根 README](../README.md)）。
 Spring Boot 4.1.3 + Spring AI Alibaba 2.0.3.0（DashScope qwen-plus）+ Java 17。
 已补齐工程化基础：**JWT 认证、越权治理、dev/prod 配置分层、Flyway 版本化迁移、健康检查**；阶段 B 接入 **Elasticsearch 8 向量检索**（BM25 + dense_vector kNN + RRF）。
 
@@ -61,7 +61,7 @@ D:\Develop\apache-maven-3.9.16\bin\mvn -f D:\code_heima\Java_file\tanghushi\tang
 
 | 接口 | 说明 |
 |---|---|
-| `POST /api/v1/auth/login` | 演示账号 `demo / demo1234`（dev），返回 `{token,userId,username,expiresIn}` |
+| `POST /api/v1/auth/login` | dev 内置测试账号 `demo / demo1234`，返回 `{token,userId,username,expiresIn}` |
 | `GET /api/v1/auth/me` | 返回当前令牌对应的用户 |
 
 除登录与健康检查外，`/api/**` 全部要求 `Authorization: Bearer <token>`；无/错/篡改令牌返回 401，跨用户访问会话返回 403。
