@@ -235,9 +235,22 @@ public class QaRuntimeProperties {
         }
     }
 
+    /** ES 混合检索（BM25 + dense_vector kNN + RRF） */
     public static class Es {
         private String url = "http://localhost:9200";
         private String index = "slow_disease_kb";
+        private String username = "";
+        private String password = "";
+        private long timeoutMs = 3000L;
+        private boolean bootstrap = true;
+        private String mapping = "es/slow_disease_kb-mapping-standard.json";
+        private int knnK = 20;
+        private int numCandidates = 100;
+        private int candidateMultiplier = 3;
+        private double vectorWeight = 0.50;
+        private double minScore = 0.25;
+        private double scoreFloorRatio = 0.55;
+        private Embedding embedding = new Embedding();
 
         public String getUrl() {
             return url;
@@ -253,6 +266,142 @@ public class QaRuntimeProperties {
 
         public void setIndex(String index) {
             this.index = index;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
+        }
+
+        public long getTimeoutMs() {
+            return timeoutMs;
+        }
+
+        public void setTimeoutMs(long timeoutMs) {
+            this.timeoutMs = timeoutMs;
+        }
+
+        public boolean isBootstrap() {
+            return bootstrap;
+        }
+
+        public void setBootstrap(boolean bootstrap) {
+            this.bootstrap = bootstrap;
+        }
+
+        public String getMapping() {
+            return mapping;
+        }
+
+        public void setMapping(String mapping) {
+            this.mapping = mapping;
+        }
+
+        public int getKnnK() {
+            return knnK;
+        }
+
+        public void setKnnK(int knnK) {
+            this.knnK = knnK;
+        }
+
+        public int getNumCandidates() {
+            return numCandidates;
+        }
+
+        public void setNumCandidates(int numCandidates) {
+            this.numCandidates = numCandidates;
+        }
+
+        public int getCandidateMultiplier() {
+            return candidateMultiplier;
+        }
+
+        public void setCandidateMultiplier(int candidateMultiplier) {
+            this.candidateMultiplier = candidateMultiplier;
+        }
+
+        public double getVectorWeight() {
+            return vectorWeight;
+        }
+
+        public void setVectorWeight(double vectorWeight) {
+            this.vectorWeight = vectorWeight;
+        }
+
+        public double getMinScore() {
+            return minScore;
+        }
+
+        public void setMinScore(double minScore) {
+            this.minScore = minScore;
+        }
+
+        public double getScoreFloorRatio() {
+            return scoreFloorRatio;
+        }
+
+        public void setScoreFloorRatio(double scoreFloorRatio) {
+            this.scoreFloorRatio = scoreFloorRatio;
+        }
+
+        public Embedding getEmbedding() {
+            return embedding;
+        }
+
+        public void setEmbedding(Embedding embedding) {
+            this.embedding = embedding;
+        }
+
+        /** mode = auto | dashscope | hash | none */
+        public static class Embedding {
+            private String mode = "auto";
+            private String model = "text-embedding-v4";
+            private int dimension = 1024;
+            private long timeoutMs = 4000L;
+
+            public String getMode() {
+                return mode;
+            }
+
+            public void setMode(String mode) {
+                this.mode = mode;
+            }
+
+            public String getModel() {
+                return model;
+            }
+
+            public void setModel(String model) {
+                this.model = model;
+            }
+
+            public int getDimension() {
+                return dimension;
+            }
+
+            public void setDimension(int dimension) {
+                this.dimension = dimension;
+            }
+
+            public long getTimeoutMs() {
+                return timeoutMs;
+            }
+
+            public void setTimeoutMs(long timeoutMs) {
+                this.timeoutMs = timeoutMs;
+            }
         }
     }
 

@@ -47,7 +47,7 @@ tangnurse:
         strong-grounding-threshold: 0.75
         strong-grounding-lexical-coverage: 0.60
       retrieval:
-        mode: memory            # memory | es
+        mode: ${QA_RETRIEVAL_MODE:memory}   # memory | es（es 需先启动 Elasticsearch）
         top-k: 8
         rrf-k: 60
       rerank:
@@ -69,7 +69,23 @@ tangnurse:
         mode: auto              # auto | llm | extractive
       es:
         url: ${ES_URL:http://localhost:9200}
-        index: slow_disease_kb
+        index: ${ES_INDEX:slow_disease_kb}
+        username: ${ES_USERNAME:}
+        password: ${ES_PASSWORD:}
+        timeout-ms: ${ES_TIMEOUT_MS:3000}
+        bootstrap: ${ES_BOOTSTRAP:true}       # 启动自检：缺索引则建、空索引则灌库
+        mapping: ${ES_MAPPING:es/slow_disease_kb-mapping-standard.json}
+        knn-k: ${ES_KNN_K:20}
+        num-candidates: ${ES_NUM_CANDIDATES:100}
+        candidate-multiplier: 3
+        vector-weight: 0.50                 # 向量余弦在 semanticScore 中的权重
+        min-score: 0.25                     # 低分片段下限
+        score-floor-ratio: 0.55            # 相对最高分的截断比例
+        embedding:
+          mode: ${EMBEDDING_MODE:auto}      # auto | dashscope | hash | none
+          model: text-embedding-v4
+          dimension: 1024
+          timeout-ms: 4000
       rabbit:
         exchange: qa.exchange
         routing-key-prefix: qa.feedback.

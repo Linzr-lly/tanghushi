@@ -41,13 +41,13 @@
 基于 Spring Boot 4.1.3 + Spring AI Alibaba 2.0.3.0 的问答服务，核心链路：
 
 1. **Query 改写**：将口语化问题补全为标准检索 query（无 API Key 时降级为原问题）
-2. **混合检索**：关键词 + 向量召回，RRF 融合
+2. **ES 混合检索**（阶段 B）：BM25 match + `dense_vector` kNN（text-embedding-v4，1024 维），RRF(k=60) 融合，自动建索引与向量化灌库
 3. **重排序**：可插拔 Cross-Encoder / gte-rerank 接口
 4. **置信度闸门**：高风险问题或低置信度直接走兜底答案，不调用 LLM
 5. **引用强校验**：答案中每条引用必须回查命中片段，防止幻觉
 6. **SSE 流式输出** + 会话历史 + 反馈闭环 + 定时知识维护任务
 
-工程化基础：**JWT 认证与越权治理**（用户身份由服务端令牌决定，跨用户访问会话返回 403）、dev/prod/test 配置分层、Flyway 版本化迁移、Actuator 健康检查。
+工程化基础：**JWT 认证与越权治理**（用户身份由服务端令牌决定，跨用户访问会话返回 403）、dev/prod/test 配置分层、Flyway 版本化迁移、Actuator 健康检查。检索侧同样是**可插拔**的：`QA_RETRIEVAL_MODE=memory|es`，未启动 ES 或缺少 Key 时自动降级，不阻塞启动。
 
 **无 API Key 也能启动**：自动降级为抽取式回答与本地内存检索，方便本地演示；设置 `DASHSCOPE_API_KEY` 后启用真实 LLM 与重排序能力。
 
@@ -57,9 +57,10 @@
 |---|---|
 | 前端 | Vite 5 + React 18 + TypeScript + Tailwind CSS 3.4 + lucide-react |
 | 后端 | JDK 17 + Spring Boot 4.1.3 + Spring AI Alibaba 2.0.3.0 + Spring Security + Jackson 3 |
-| 数据存储 | H2（dev/test）/ MySQL（prod，Flyway 迁移），Redis、Elasticsearch、RabbitMQ 可插拔 |
-| 检索增强 | Query Rewrite + 混合检索 + RRF + Rerank + 置信度兜底 |
-| 工程化 | JWT 无状态认证、profile 分层、Flyway、Actuator、Docker Compose（MySQL） |
+| 数据存储 | H2（dev/test）/ MySQL（prod，Flyway 迁移）/ Elasticsearch 8（向量检索已接入），Redis、RabbitMQ 可插拔 |
+| 检索增强 | Query Rewrite + BM25/kNN 混合检索 + RRF + Rerank + 置信度兜底 |
+| 向量化 | 百炼 `text-embedding-v4`（1024 维），无 Key 降级离线哈希向量 |
+| 工程化 | JWT 无状态认证、profile 分层、Flyway、Actuator、Docker Compose（MySQL + Elasticsearch） |
 
 ## 快速开始
 
@@ -82,6 +83,18 @@ export DASHSCOPE_API_KEY=你的Key   # Windows PowerShell: $env:DASHSCOPE_API_KE
 ```
 
 **登录**：后端提供 `POST /api/v1/auth/login`，dev 演示账号 `demo / demo1234`。前端进入「AI 问诊」会先显示登录卡片，登录后自动携带 JWT，无需手工配置用户 ID。
+
+**ES 向量检索模式**（阶段 B）：
+
+```bash
+cd tanghushi-ai && docker compose up -d elasticsearch
+export QA_RETRIEVAL_MODE=es ES_URL=http://localhost:9200
+# Windows: set QA_RETRIEVAL_MODE=es && set ES_URL=http://localhost:9200
+export DASHSCOPE_API_KEY=你的Key   # 启用 text-embedding-v4 真实语义向量
+java -jar target/tanghushi-ai-1.0.0.jar
+```
+
+启动时自动建索引并把 15 条知识片段向量化灌入 ES；无 Key 时降级为离线哈希向量（仅打通 kNN 链路）。链路、配置项与降级策略详见 `tanghushi-ai/README.md`。
 
 **prod profile**（MySQL + Flyway）：
 
@@ -114,7 +127,7 @@ VITE_QA_API_BASE=http://localhost:8081
 ### 验证
 
 ```bash
-cd tanghushi-ai && mvn test          # 66 个测试（含 9 个鉴权集成测试）
+cd tanghushi-ai && mvn test          # 79 个测试（含 ES 向量检索与鉴权集成测试）
 cd tangnurse && npm run build        # TypeScript 类型检查 + 生产构建
 ```
 
