@@ -8,7 +8,7 @@
 
 - **完整业务实现**：控糖餐食前端（6 道低 GI 菜谱、七天餐桌计划、采购清单、库存联动）、AI 问答后端 RAG 全链路（问句改写 → BM25/kNN 混合检索 → RRF 融合 → 重排 → 置信度闸门 → 引用强校验 → SSE 流式输出）
 - **工程化实践**：JWT 认证与越权治理、dev/test/prod 配置分层、Flyway 版本化迁移、Actuator 健康检查、Docker Compose、可插拔中间件（Elasticsearch / Redis / RabbitMQ）、79 个自动化测试
-- **架构演进**：当前为单体分层架构，已按业务域预留清晰边界与接口化实现，微服务拆分评估与落地路线见 [docs/微服务改造可行性评估与拆分方案.md](docs/微服务改造可行性评估与拆分方案.md)
+- **架构演进**：本仓库是单体基线，可独立运行；微服务版（C-1/C-2：common / auth / knowledge / qa + Nginx 网关）已拆到独立仓库 [tanghushi-micro](https://github.com/Linzr-lly/tanghushi-micro)，评估与后续路线见 [docs/微服务改造可行性评估与拆分方案.md](docs/微服务改造可行性评估与拆分方案.md)
 
 > 项目用途限于个人技术实践、学习研究与答辩展示；商业与医疗场景限制见文末免责声明。
 
@@ -18,10 +18,11 @@
 .
 ├── tangnurse/        # 前端：七天餐食计划、控糖菜谱、采购清单、AI 问诊
 ├── tanghushi-ai/     # 后端单体基线：AI 慢病智能问答服务（Spring Boot 4 + Spring AI Alibaba）
-├── tanghushi-micro/  # C-1 微服务聚合工程：common / qa / knowledge（原单体不动）
 ├── docs/             # 需求表述、数据库设计、排期、答辩与竞品对照文档
 │   └── figs/         # 文档配图（图 14～图 28）
 ```
+
+> 微服务版（C-1/C-2）已拆到独立仓库 [Linzr-lly/tanghushi-micro](https://github.com/Linzr-lly/tanghushi-micro)，本仓库只保留单体基线。
 
 > 注：后端目录名为 `tanghushi-ai`（项目早期命名），与前端 `tangnurse` 同属一个仓库。
 
@@ -75,9 +76,9 @@
 
 ## 架构演进
 
-当前交付形态是**单体分层 + 可插拔基础设施**：业务能力集中在一个 Spring Boot 应用内，但检索、缓存、上下文、反馈均已抽象为接口并按 profile 切换实现，天然具备按业务域拆分的条件。是否引入注册中心与网关、如何划分服务边界与数据归属、分阶段落地顺序与代价，见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)；7 天小型微服务的工期口径见 [7天微服务0-1开发排期表](docs/7天微服务0-1开发排期表.md)。
+当前交付形态是**单体分层 + 可插拔基础设施**：业务能力集中在一个 Spring Boot 应用内，但检索、缓存、上下文、反馈均已抽象为接口并按 profile 切换实现，天然具备按业务域拆分的条件。
 
-**C-1 已落地**：`tanghushi-micro/` 是新增的多模块聚合工程（`common` + `qa` + `knowledge`），原单体 `tanghushi-ai/` 保持原样可运行作为基线；qa 通过 `RestClient` 调用 knowledge 的 `POST /internal/v1/retrieve`，远程不可达时自动降级为本地内存检索。启动与验证见 [tanghushi-micro/README.md](tanghushi-micro/README.md)。
+**微服务版已独立成仓**：[Linzr-lly/tanghushi-micro](https://github.com/Linzr-lly/tanghushi-micro)，本仓库作为单体基线一行未动、可独立运行。微服务侧已完成 C-1（`common` + `qa` + `knowledge`，跨服务检索 + 超时降级）与 C-2（`auth` 独占用户表 + Nginx 网关统一入口，auth/qa 共享 `JWT_SECRET` 本地验签），90 个测试全绿。服务边界、落地路线与代价见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)；7 天小型微服务的工期口径见 [7天微服务0-1开发排期表](docs/7天微服务0-1开发排期表.md)。
 
 ## 快速开始
 
@@ -163,7 +164,7 @@ cd tangnurse && npm run build        # TypeScript 类型检查 + 生产构建
 | `docs/4.2.8_控餐方案.md` | 控餐方案章节源稿 |
 | `docs/ES向量检索实机验证指南.md` | Linux VM + Docker 下 ES 灌库与检索的逐步验证 |
 | `docs/ES验证_终端速跑命令.md` | 上者的纯命令速跑版 |
-| `tanghushi-micro/README.md` | C-1 微服务拆分工程的结构、启动与验证 |
+| 独立仓库 [tanghushi-micro](https://github.com/Linzr-lly/tanghushi-micro) | 微服务工程（C-1/C-2）结构、启动与验证 |
 
 ## 免责声明
 
