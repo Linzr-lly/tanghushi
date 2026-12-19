@@ -155,6 +155,44 @@ curl -X POST http://localhost:9200/slow_disease_kb/_search -H "Content-Type: app
 
 **降级策略**：ES 不可达或 `_search` 失败 → 召回为空 → 闸门兜底，登录/历史等不受影响；向量化或 kNN 失败 → 自动退回 BM25 关键词路；`bootstrap` 失败只告警不阻塞启动。未配置 Key 时 `EMBEDDING_MODE=auto` 降级为离线哈希向量（仅用于打通 kNN 链路、**非语义向量**），`EMBEDDING_MODE=none` 则只跑 BM25。**切换 embedding 实现后必须清空重建索引**，保证查询向量与索引向量同源。
 
+### Linux 虚拟机实机验证（有 Docker）
+
+Windows 本机无 Docker 时，把 ES 放到 Linux VM，应用仍可跑在 Windows 主机上：
+
+```bash
+# VM 上
+sudo sysctl -w vm.max_map_count=262144
+docker run -d --name tanghushi-es -p 9200:9200 \
+  -e discovery.type=single-node -e xpack.security.enabled=false \
+  -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" \
+  docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+# 或把仓库拷到 VM 后执行：docker compose up -d elasticsearch
+```
+
+```bat
+:: Windows 主机（VM 防火墙/安全组需放行 9200，ES_URL 用 VM 的 IP 而非 localhost）
+set QA_RETRIEVAL_MODE=es
+set ES_URL=http://<VM_IP>:9200
+set DASHSCOPE_API_KEY=你的Key
+java -jar target\tanghushi-ai-1.0.0.jar
+```
+
+启动日志出现 `知识检索使用 ES 混合模式` 与 `ES 索引 slow_disease_kb 灌库完成：15 条片段` 即灌库成功。把仓库 clone/拷到 VM 后跑一键校验脚本（依赖 curl + python3，不需要 jq）：
+
+```bash
+chmod +x tanghushi-ai/scripts/verify-es.sh
+tanghushi-ai/scripts/verify-es.sh http://127.0.0.1:9200
+# 6 项检查：集群健康 / dense_vector mapping / _count=15 / 文档 1024 维向量 / BM25 / kNN 自查询
+APP_URL=http://<运行应用的主机>:8081 tanghushi-ai/scripts/verify-es.sh http://127.0.0.1:9200
+# 追加第 7 项：登录 → 混合召回 → 引用校验 → 落库
+REBUILD=1 tanghushi-ai/scripts/verify-es.sh http://127.0.0.1:9200
+# 删除索引；换 embedding 模式后重启应用即可按新向量重灌
+```
+
+脚本取索引内文档自带的 `emb` 做 kNN 自查询，因此不调用 embedding API 也能验证向量索引是否可检索；自查询 `_score≈1.0`（ES cosine 的 `_score=(1+cos)/2`）。想验证真实语义泛化，配置 `DASHSCOPE_API_KEY` + `EMBEDDING_MODE=dashscope`、`REBUILD=1` 删索引重灌，再用与原文不同词面的问题（如「空腹血糖偏高，早餐喝白粥合适吗」）看能否召回相关片段。
+
+常见坑：`vm.max_map_count` 未调导致 ES 起不来；ES 8 默认开 security（须 `xpack.security.enabled=false` 或配 `ES_USERNAME`/`ES_PASSWORD`）；跨机用了 `localhost`；索引已有数据时 `bootstrap` 会跳过灌库（须先 `REBUILD=1`）；哈希向量与百炼向量不同源，切换后必须重建索引。
+
 ## 生产接入（prod）
 
 ```bat
